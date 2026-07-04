@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Arco do Amor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            overflow: hidden;
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            background: #d4488a;
+            position: relative;
+        }
+
+        #bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 45%),
+                radial-gradient(circle at 20% 75%, rgba(255, 150, 200, .25) 0%, rgba(255, 150, 200, 0) 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 110, 170, .25) 0%, rgba(255, 110, 170, 0) 50%);
+        }
+
+        #hint {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, .8);
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            pointer-events: none;
+            transition: opacity .8s;
+        }
+
+        .cat-emoji {
+            position: absolute;
+            pointer-events: none;
+            user-select: none;
+            animation: catfloat var(--dur) var(--del) ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes catfloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-5deg);
+            }
+
+            50% {
+                transform: translateY(-14px) rotate(5deg);
+            }
+        }
+
+        .heart-emoji {
+            position: absolute;
+            pointer-events: none;
+            user-select: none;
+            animation: heartfloat var(--dur) var(--del) ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes heartfloat {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-10px) scale(1.12);
+            }
+        }
+
+        /* BOW centered at bottom */
+        #bow-area {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+            touch-action: manipulation;
+            width: 220px;
+            height: 170px;
+        }
+
+        #bow-area:active svg {
+            transform: scale(.94);
+        }
+
+        #bow-area svg {
+            transition: transform .15s;
+        }
+
+        /* fly arrow */
+        #fly-arrow {
+            position: fixed;
+            display: none;
+            pointer-events: none;
+            z-index: 50;
+            width: 16px;
+            height: 78px;
+            left: 50%;
+            transform: translateX(-50%);
+            will-change: top;
+        }
+
+        /* ── ENVELOPE ── */
+        #envelope-wrap {
+            position: fixed;
+            display: none;
+            z-index: 40;
+            left: 50%;
+            top: 42%;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #envelope-wrap svg {
+            filter: drop-shadow(0 10px 24px rgba(180, 20, 80, .45));
+            overflow: visible;
+            animation: envIdleFloat 2.6s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+
+        @keyframes envIdleFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-1.2deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(1.2deg);
+            }
+        }
+
+        /* pulso suave no lacre/corpo, sutil e barato pra GPU (só opacity) */
+        #env-body {
+            animation: envSealPulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes envSealPulse {
+
+            0%,
+            100% {
+                filter: brightness(1);
+            }
+
+            50% {
+                filter: brightness(1.1);
+            }
+        }
+
+        /* tampa abre com mais suavidade e leve "estalo" no fim */
+        #env-flap {
+            transform-origin: top center;
+            transition: transform .7s cubic-bezier(.34, 1.4, .4, 1);
+        }
+
+        #envelope-wrap.open #env-flap {
+            transform: rotateX(178deg);
+        }
+
+        #envelope-wrap.open svg {
+            animation: none;
+        }
+
+        /* hint toque */
+        #env-hint {
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, .8);
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            white-space: nowrap;
+            font-family: Georgia, serif;
+            pointer-events: none;
+        }
+
+        #glow-ring {
+            position: fixed;
+            display: none;
+            z-index: 35;
+            left: 50%;
+            top: 42%;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            transform: translateX(-50%) translateY(-50%);
+            background: radial-gradient(circle, rgba(255, 255, 255, .22) 0%, rgba(255, 80, 150, .16) 40%, transparent 70%);
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                opacity: .7;
+                transform: translateX(-50%) translateY(-50%) scale(.92);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(-50%) scale(1.08);
+            }
+        }
+
+        /* CARTA */
+        #carta-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(160, 20, 80, .68);
+            /* sem backdrop-filter: blur é MUITO caro em GPUs fracas como a do G05 */
+            display: none;
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        #carta {
+            background: linear-gradient(160deg, #fff9f2 0%, #fff0f5 100%);
+            width: 100%;
+            max-width: 320px;
+            max-height: 92vh;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(160, 20, 80, .45);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .carta-topo {
+            background: linear-gradient(135deg, #ff4488 0%, #c2246a 100%);
+            padding: 16px 16px 14px;
+            text-align: center;
+            position: relative;
+        }
+
+        .carta-top-emojis {
+            font-size: 20px;
+            margin-bottom: 6px;
+            display: block;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 3px;
+        }
+
+        .carta-topo h2 {
+            color: #fff;
+            font-size: 15px;
+            font-family: Georgia, serif;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, .2);
+        }
+
+        .carta-topo .subtitulo {
+            color: rgba(255, 255, 255, .78);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            margin-top: 4px;
+            display: block;
+            position: relative;
+            z-index: 1;
+            font-style: italic;
+        }
+
+        .carta-corpo {
+            padding: 14px 16px 8px;
+        }
+
+        .carta-bloco {
+            background: rgba(255, 80, 140, .06);
+            border-left: 3px solid #ff4488;
+            border-radius: 0 10px 10px 0;
+            padding: 9px 12px;
+            margin-bottom: 10px;
+        }
+
+        .razoes-titulo {
+            color: #cc1155;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            text-align: center;
+            margin: 12px 0 8px;
+            font-family: Georgia, serif;
+        }
+
+        .razoes-titulo::before,
+        .razoes-titulo::after {
+            content: '── ';
+            opacity: .4;
+        }
+
+        .razao-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding-left: 5px;
+            border-left: 2px solid rgba(255, 80, 140, .25);
+        }
+
+        .razao-item p {
+            color: #7a1e44;
+            font-size: 12.5px;
+            line-height: 1.55;
+            font-family: Georgia, serif;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px dashed rgba(255, 80, 140, .3);
+            margin: 10px 0;
+        }
+
+        .poema {
+            text-align: center;
+            padding: 6px 6px;
+        }
+
+        .poema p {
+            color: #aa1a50;
+            font-size: 12px;
+            line-height: 1.7;
+            font-family: Georgia, serif;
+            font-style: italic;
+        }
+
+        .assinatura-area {
+            margin-top: 10px;
+            text-align: right;
+            padding-bottom: 2px;
+        }
+
+        .assinatura-area p {
+            color: #cc1155;
+            font-size: 12px;
+            font-family: Georgia, serif;
+            font-style: italic;
+        }
+
+        .assinatura-area .coracoes-fim {
+            font-size: 17px;
+            margin-top: 3px;
+            display: block;
+        }
+
+        .carta-rodape {
+            border-top: 1px solid rgba(255, 100, 160, .2);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: center;
+            background: rgba(255, 240, 248, .6);
+        }
+
+        #fechar-carta {
+            background: linear-gradient(135deg, #ff4488, #c2246a);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 9px 34px;
+            font-size: 12px;
+            letter-spacing: 1.2px;
+            cursor: pointer;
+            font-family: Georgia, serif;
+            box-shadow: 0 4px 14px rgba(200, 30, 100, .35);
+        }
+
+        #fechar-carta:active {
+            transform: scale(.93);
+        }
+
+        /* Partículas: transição simples via opacity/transform, sem manter no DOM por muito tempo */
+        .pt {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 45;
+            transition: transform .7s ease-out, opacity .7s ease-out;
+        }
+
+        .mh {
+            position: fixed;
+            pointer-events: none;
+            z-index: 45;
+            transition: transform .8s ease-out, opacity .8s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="bg-glow"></div>
+    <div id="hint">✦ toque no arco ✦</div>
+
+    <script>
+        // Gatinhos com flutuação + corações espalhados junto deles (leve: poucos elementos, animação simples)
+        const cats = ['🐱', '😸', '😻', '🐈', '😽'];
+        const hearts = ['💕', '💖', '💗', '🩷'];
+        const spots = [];
+
+        function place() {
+            let x, y, ok, tries = 0;
+            do {
+                x = 3 + Math.random() * 86; y = 4 + Math.random() * 78;
+                ok = spots.every(s => Math.abs(s.x - x) > 11 || Math.abs(s.y - y) > 12);
+                tries++;
+            } while (!ok && tries < 60);
+            spots.push({ x, y });
+            return { x, y };
+        }
+
+        for (let i = 0; i < 9; i++) {
+            const { x, y } = place();
+            const el = document.createElement('div');
+            el.className = 'cat-emoji';
+            el.textContent = cats[i % cats.length];
+            const dur = (3.2 + Math.random() * 3).toFixed(2);
+            const del = (Math.random() * 4).toFixed(2);
+            el.style.cssText = `left:${x}%;top:${y}%;opacity:${.45 + Math.random() * .45};font-size:${24 + ~~(Math.random() * 12)}px;--dur:${dur}s;--del:${del}s;`;
+            document.body.appendChild(el);
+        }
+
+        // corações ao redor dos gatinhos
+        for (let i = 0; i < 12; i++) {
+            const { x, y } = place();
+            const el = document.createElement('div');
+            el.className = 'heart-emoji';
+            el.textContent = hearts[i % hearts.length];
+            const dur = (2.6 + Math.random() * 2.4).toFixed(2);
+            const del = (Math.random() * 3).toFixed(2);
+            el.style.cssText = `left:${x}%;top:${y}%;opacity:${.4 + Math.random() * .4};font-size:${16 + ~~(Math.random() * 10)}px;--dur:${dur}s;--del:${del}s;`;
+            document.body.appendChild(el);
+        }
+    </script>
+
+    <!-- ═══════════════════════════════════════
+     ARCO — versão simplificada (menos gradientes, menos paths)
+     ═══════════════════════════════════════ -->
+    <div id="bow-area">
+        <svg width="220" height="170" viewBox="0 0 260 200">
+            <defs>
+                <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#c07828" />
+                    <stop offset="100%" stop-color="#5a2800" />
+                </linearGradient>
+                <linearGradient id="shaftG" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#6b3d00" />
+                    <stop offset="50%" stop-color="#c8901a" />
+                    <stop offset="100%" stop-color="#6b3d00" />
+                </linearGradient>
+            </defs>
+
+            <!-- BRAÇO ESQUERDO -->
+            <path d="M 130 80 C 95 75, 55 78, 18 120 C 12 128, 8 138, 10 150" stroke="url(#wd)" stroke-width="13"
+                fill="none" stroke-linecap="round" />
+
+            <!-- BRAÇO DIREITO -->
+            <path d="M 130 80 C 165 75, 205 78, 242 120 C 248 128, 252 138, 250 150" stroke="url(#wd)" stroke-width="13"
+                fill="none" stroke-linecap="round" />
+
+            <!-- CORDAS -->
+            <line x1="10" y1="150" x2="130" y2="108" stroke="#e8dfc0" stroke-width="1.8" stroke-linecap="round" />
+            <line x1="250" y1="150" x2="130" y2="108" stroke="#e8dfc0" stroke-width="1.8" stroke-linecap="round" />
+
+            <!-- GRIP simplificado -->
+            <rect x="122" y="72" width="16" height="32" rx="5" fill="#2a1000" />
+            <rect x="122" y="79" width="16" height="4" rx="2" fill="#c8a850" opacity=".85" />
+            <rect x="122" y="91" width="16" height="4" rx="2" fill="#c8a850" opacity=".85" />
+
+            <!-- HASTE DA FLECHA -->
+            <rect x="127" y="12" width="6" height="96" rx="3" fill="url(#shaftG)" />
+
+            <!-- PENAS -->
+            <path d="M 127 100 C 108 95, 104 82, 115 78 L 127 90 Z" fill="#c8a830" />
+            <path d="M 133 100 C 152 95, 156 82, 145 78 L 133 90 Z" fill="#c8a830" />
+
+            <!-- nock -->
+            <rect x="125.5" y="105" width="9" height="7" rx="2" fill="#3a1800" />
+
+            <!-- PONTA METÁLICA -->
+            <rect x="124.5" y="9" width="11" height="8" rx="2" fill="#555" />
+            <polygon points="130,0 124,10 136,10" fill="#ccc" />
+
+            <!-- PONTAS DOS BRAÇOS -->
+            <ellipse cx="10" cy="150" rx="5" ry="8" fill="#5a2800" transform="rotate(-25,10,150)" />
+            <ellipse cx="250" cy="150" rx="5" ry="8" fill="#5a2800" transform="rotate(25,250,150)" />
+
+        </svg>
+    </div>
+
+    <!-- Flecha voando (simplificada) -->
+    <svg id="fly-arrow" viewBox="0 0 18 90">
+        <defs>
+            <linearGradient id="fs2" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#6b3d00" />
+                <stop offset="50%" stop-color="#c8901a" />
+                <stop offset="100%" stop-color="#6b3d00" />
+            </linearGradient>
+        </defs>
+        <polygon points="9,0 3,14 15,14" fill="#999" />
+        <rect x="7.5" y="12" width="3" height="3" fill="#555" />
+        <rect x="7" y="14" width="4" height="62" rx="2" fill="url(#fs2)" />
+        <path d="M7 76 C0 68, 2 60, 7 57" stroke="#c8a020" stroke-width="2.5" fill="rgba(200,160,30,.2)"
+            stroke-linecap="round" />
+        <path d="M11 76 C18 68, 16 60, 11 57" stroke="#c8a020" stroke-width="2.5" fill="rgba(200,160,30,.2)"
+            stroke-linecap="round" />
+    </svg>
+
+    <!-- Envelope (simplificado) -->
+    <div id="envelope-wrap">
+        <svg width="170" height="126" viewBox="0 0 190 140">
+            <defs>
+                <linearGradient id="envBody" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff0f5" />
+                    <stop offset="100%" stop-color="#ffd6e8" />
+                </linearGradient>
+                <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff4488" />
+                    <stop offset="100%" stop-color="#d42068" />
+                </linearGradient>
+            </defs>
+
+            <g id="env-body">
+                <rect x="4" y="38" width="182" height="98" rx="8" fill="url(#envBody)" stroke="#f080aa"
+                    stroke-width="1.5" />
+                <polygon points="4,136 95,88 186,136" fill="#ffcce0" opacity=".7" />
+                <path
+                    d="M95 96 C95 96 82 88 82 80 C82 74 87 70 91 70 C93 70 95 72 95 74 C95 72 97 70 99 70 C103 70 108 74 108 80 C108 88 95 96 95 96 Z"
+                    fill="#ff2266" />
+            </g>
+
+            <g id="env-flap">
+                <polygon points="4,40 95,98 186,40" fill="url(#envFlap)" stroke="#c01858" stroke-width="1.2" />
+            </g>
+        </svg>
+        <div id="env-hint">toque para abrir</div>
+    </div>
+    <div id="glow-ring"></div>
+
+    <!-- CARTA -->
+    <div id="carta-overlay">
+        <div id="carta">
+            <div class="carta-topo">
+                <span class="carta-top-emojis">💌 ​❤️​ 💌</span>
+                <h2>Para você, meu amor</h2>
+                <span class="subtitulo">— uma carta do meu coração —</span>
+            </div>
+            <div class="carta-corpo">
+
+                <p style="color:#7a1e44;font-size:14px;line-height:1.85;font-family:Georgia,serif;margin-bottom:16px;">
+                    Tem coisas que eu sinto e não consigo guardar pra mim. Uma delas é o quanto você é <span
+                        style="color:#cc1155;font-weight:bold;">incrível</span> — de um jeito que vai muito além do que
+                    qualquer palavra consegue explicar.
+                </p>
+
+                <p style="color:#7a1e44;font-size:14px;line-height:1.85;font-family:Georgia,serif;margin-bottom:16px;">
+                    Você tem uma força que assusta e encanta ao mesmo tempo. Uma determinação de quem sabe, no fundo,
+                    que é <span style="color:#cc1155;font-weight:bold;">capaz de tudo</span>. Nos dias em que você
+                    duvidar disso, lembra de mim — porque eu nunca duvidei. Nem por um segundo.
+                </p>
+
+                <hr class="divider" />
+
+                <div class="razoes-titulo">o que eu vejo em você</div>
+
+                <div class="razao-item">
+                    <p>Você brilha sem perceber — entra num lugar e ele <span
+                            style="color:#cc1155;font-weight:bold;">fica diferente</span>.</p>
+                </div>
+                <div class="razao-item">
+                    <p>Você pensa diferente, enxerga além, e isso é <span style="color:#cc1155;font-weight:bold;">raro
+                            demais</span>.</p>
+                </div>
+                <div class="razao-item">
+                    <p>Você tem um coração enorme — e eu quero <span style="color:#cc1155;font-weight:bold;">cuidar
+                            dele</span> todos os dias.</p>
+                </div>
+                <div class="razao-item">
+                    <p>Você vai longe. De verdade. E eu vou estar aqui em <span
+                            style="color:#cc1155;font-weight:bold;">cada conquista</span>.</p>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="poema">
+                    <p>"Quando olho pra você<br>entendo por que as pessoas<br>tentam colocar sentimento em
+                        palavras.<br><span style="color:#cc1155;font-style:normal;font-weight:bold;">Você inspira
+                            isso.</span>"</p>
+                </div>
+
+                <div class="assinatura-area">
+                    <p>Com todo o meu amor, agora e sempre,</p>
+                    <p style="font-size:15px;margin-top:4px;color:#aa1144;">❝ Seu, completamente. ❞</p>
+                    <span class="coracoes-fim">🩷 💕 🩷</span>
+                </div>
+
+            </div>
+            <div class="carta-rodape">
+                <button id="fechar-carta">fechar ✕</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bowArea = document.getElementById('bow-area');
+        const flyArrow = document.getElementById('fly-arrow');
+        const envWrap = document.getElementById('envelope-wrap');
+        const glowEl = document.getElementById('glow-ring');
+        const hintEl = document.getElementById('hint');
+        const overlay = document.getElementById('carta-overlay');
+        const fechar = document.getElementById('fechar-carta');
+        let busy = false;
+        let envelopeOpen = false;
+
+        function shoot() {
+            if (busy) return;
+            busy = true;
+            hintEl.style.opacity = '0';
+            envWrap.style.display = 'none';
+            envWrap.classList.remove('open');
+            glowEl.style.display = 'none';
+            envelopeOpen = false;
+            document.querySelectorAll('.pt,.mh').forEach(e => e.remove());
+
+            const br = bowArea.getBoundingClientRect();
+            const sx = br.left + br.width / 2 - 8;
+            let sy = br.top + 14;
+
+            flyArrow.style.cssText = `display:block;left:${sx}px;top:${sy}px;`;
+            const targetY = 10;
+
+            // Animação com menos frames: passo maior por frame, menos chamadas de RAF
+            (function step() {
+                sy += (targetY - sy) * .18;
+                flyArrow.style.top = sy + 'px';
+                if (Math.abs(sy - targetY) < 4) {
+                    flyArrow.style.display = 'none';
+                    showEnvelope();
+                } else requestAnimationFrame(step);
+            })();
+        }
+
+        bowArea.addEventListener('click', shoot);
+        bowArea.addEventListener('touchend', e => { e.preventDefault(); shoot(); });
+
+        function openEnvelope() {
+            if (envelopeOpen) return;
+            envelopeOpen = true;
+            envWrap.classList.add('open');
+            spawnParticles();
+            setTimeout(() => { overlay.style.display = 'flex'; }, 550);
+        }
+        envWrap.addEventListener('click', openEnvelope);
+        envWrap.addEventListener('touchend', e => { e.preventDefault(); openEnvelope(); });
+
+        fechar.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            envWrap.style.display = 'none';
+            envWrap.classList.remove('open');
+            glowEl.style.display = 'none';
+            hintEl.style.opacity = '1';
+            envelopeOpen = false;
+            busy = false;
+        });
+
+        function showEnvelope() {
+            envWrap.style.transition = 'none';
+            envWrap.style.display = 'block';
+            envWrap.style.top = '4%';
+            envWrap.style.opacity = '0';
+            envWrap.style.transform = 'translateX(-50%) translateY(-50%) scale(.5) rotate(-8deg)';
+            glowEl.style.display = 'block';
+            envWrap.getBoundingClientRect();
+            envWrap.style.transition = 'top .8s cubic-bezier(.22,1.5,.4,1), opacity .5s ease, transform .8s cubic-bezier(.22,1.5,.4,1)';
+            envWrap.style.top = '42%';
+            envWrap.style.opacity = '1';
+            envWrap.style.transform = 'translateX(-50%) translateY(-50%) scale(1) rotate(0deg)';
+            busy = false;
+        }
+
+        // Partículas: reduzidas de 32+10 para 14+6, sem custom properties/keyframes
+        // (usa transition simples, muito mais leve para a GPU do G05)
+        function spawnParticles() {
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight * .42;
+            const pcols = ['#fff', '#ff2277', '#ffd0e8', '#ffaacc'];
+
+            for (let i = 0; i < 14; i++) {
+                setTimeout(() => {
+                    const p = document.createElement('div');
+                    p.className = 'pt';
+                    const ang = Math.random() * Math.PI * 2;
+                    const d = 40 + Math.random() * 100;
+                    const sz = 5 + Math.random() * 10;
+                    p.style.left = cx + 'px';
+                    p.style.top = cy + 'px';
+                    p.style.width = sz + 'px';
+                    p.style.height = sz + 'px';
+                    p.style.background = pcols[~~(Math.random() * pcols.length)];
+                    p.style.opacity = '1';
+                    p.style.transform = 'translate(0,0) scale(1)';
+                    document.body.appendChild(p);
+                    requestAnimationFrame(() => {
+                        p.style.transform = `translate(${(Math.cos(ang) * d).toFixed(1)}px, ${(Math.sin(ang) * d).toFixed(1)}px) scale(0)`;
+                        p.style.opacity = '0';
+                    });
+                    setTimeout(() => p.remove(), 900);
+                }, i * 18);
+            }
+
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    const h = document.createElement('div');
+                    h.className = 'mh';
+                    const ang = (Math.random() - .5) * Math.PI * 1.9 - Math.PI / 2;
+                    const d = 60 + Math.random() * 100;
+                    const sz = 14 + Math.random() * 16;
+                    h.textContent = '❤';
+                    h.style.left = cx + 'px';
+                    h.style.top = cy + 'px';
+                    h.style.fontSize = sz + 'px';
+                    h.style.color = '#ff1166';
+                    h.style.opacity = '1';
+                    h.style.transform = 'translate(0,0) scale(.3)';
+                    document.body.appendChild(h);
+                    requestAnimationFrame(() => {
+                        h.style.transform = `translate(${(Math.cos(ang) * d).toFixed(1)}px, ${(Math.sin(ang) * d).toFixed(1)}px) scale(1.3)`;
+                        h.style.opacity = '0';
+                    });
+                    setTimeout(() => h.remove(), 1000);
+                }, i * 60);
+            }
+        }
+    </script>
+</body>
+
+</html>
